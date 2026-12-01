@@ -51,6 +51,20 @@ describe('useToggleLove', () => {
     expect(getOne).toHaveBeenCalledWith('song', { id: 'sg-1' })
   })
 
+  it('adds the song album to Favourites when the song is loved', async () => {
+    const record = { id: 'sg-1', albumId: 'al-1', starred: false }
+    const { result } = renderHook(() => useToggleLove('song', record))
+    await act(async () => {
+      await result.current[0]()
+    })
+
+    expect(subsonic.star).toHaveBeenCalledWith('sg-1')
+    expect(subsonic.star).toHaveBeenCalledWith('al-1')
+    expect(getOne).toHaveBeenCalledWith('song', { id: 'sg-1' })
+    expect(getOne).toHaveBeenCalledWith('album', { id: 'al-1' })
+    expect(mockRefresh).toHaveBeenCalled()
+  })
+
   it('calls unstar when record is already loved', async () => {
     const record = { id: 'sg-1', starred: true }
     const { result } = renderHook(() => useToggleLove('song', record))

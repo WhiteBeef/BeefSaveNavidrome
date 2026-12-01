@@ -28,11 +28,11 @@ export const useSongListPlayback = ({
     if (lastQueueEndRef.current === player.queueEnd) return
     lastQueueEndRef.current = player.queueEnd
 
-    if (
-      !player.queueEnd ||
-      (player.mode && player.mode !== 'order') ||
-      page * perPage >= total
-    ) {
+    if (!player.queueEnd || player.mode === 'singleLoop') return
+
+    const pageCount = Math.ceil(total / perPage)
+    const isShuffle = player.mode === 'shufflePlay'
+    if ((isShuffle && pageCount < 2) || (!isShuffle && page >= pageCount)) {
       return
     }
 
@@ -45,11 +45,16 @@ export const useSongListPlayback = ({
       )
     if (!isCurrentPageQueue) return
 
+    const nextPage = isShuffle
+      ? ((page - 1 + Math.floor(Math.random() * (pageCount - 1)) + 1) %
+          pageCount) + 1
+      : page + 1
     pendingPageRef.current = {
-      page: page + 1,
+      page: nextPage,
       previousTrackId: player.queueEnd.trackId,
+      random: isShuffle,
     }
-    setPage(page + 1)
+    setPage(nextPage)
   }, [data, ids, page, perPage, player, setPage, total])
 
   useEffect(() => {
@@ -61,9 +66,12 @@ export const useSongListPlayback = ({
     )
     if (!pageChanged) return
 
-    const firstId = ids.find((id) => !data[id]?.missing)
+    const playableIds = ids.filter((id) => !data[id]?.missing)
+    const selectedId = pending.random
+      ? playableIds[Math.floor(Math.random() * playableIds.length)]
+      : playableIds[0]
     pendingPageRef.current = null
-    if (firstId) dispatch(playTracks(data, ids, firstId))
+    if (selectedId) dispatch(playTracks(data, ids, selectedId))
   }, [data, dispatch, ids, loading, page])
 
   return playPage

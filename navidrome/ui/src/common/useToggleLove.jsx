@@ -26,8 +26,11 @@ export const useToggleLove = (resource, record = {}) => {
       ? { resource: 'song', params: { id: record.mediaFileId } }
       : { resource, params: { id: record.id } }
 
-    dataProvider
-      .getOne(target.resource, target.params)
+    const requests = [dataProvider.getOne(target.resource, target.params)]
+    if (record.albumId) {
+      requests.push(dataProvider.getOne('album', { id: record.albumId }))
+    }
+    Promise.all(requests)
       .catch((e) => {
         // eslint-disable-next-line no-console
         console.log('Error encountered: ' + e)
@@ -38,14 +41,25 @@ export const useToggleLove = (resource, record = {}) => {
           setLoading(false)
         }
       })
-  }, [dataProvider, record.mediaFileId, record.id, refresh, resource])
+  }, [
+    dataProvider,
+    record.albumId,
+    record.mediaFileId,
+    record.id,
+    refresh,
+    resource,
+  ])
 
   const toggleLove = () => {
     const toggle = record.starred ? subsonic.unstar : subsonic.star
     const id = record.mediaFileId || record.id
 
+    const requests = [toggle(id)]
+    if (record.albumId) {
+      requests.push(toggle(record.albumId))
+    }
     setLoading(true)
-    toggle(id)
+    Promise.all(requests)
       .then(refreshRecord)
       .catch((e) => {
         // eslint-disable-next-line no-console

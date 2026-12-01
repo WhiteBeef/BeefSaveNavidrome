@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-hooks'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDispatch, useSelector } from 'react-redux'
 import { useSongListPlayback } from './useSongListPlayback'
 import { PLAYER_PLAY_TRACKS } from '../actions'
@@ -41,6 +41,8 @@ describe('useSongListPlayback', () => {
       setPage,
     }
   })
+
+  afterEach(() => vi.restoreAllMocks())
 
   it('plays the whole page starting with the selected track', () => {
     const { result } = renderHook(() => useSongListPlayback(listProps))
@@ -117,22 +119,63 @@ describe('useSongListPlayback', () => {
     expect(setPage).not.toHaveBeenCalled()
   })
 
-  it.each(['orderLoop', 'singleLoop', 'shufflePlay'])(
-    'leaves %s mode unchanged',
-    (mode) => {
-      player.mode = mode
-      const { rerender } = renderHook((props) => useSongListPlayback(props), {
-        initialProps: listProps,
-      })
+  it('continues to the next page in repeat mode', () => {
+    player.mode = 'orderLoop'
+    const { rerender } = renderHook((props) => useSongListPlayback(props), {
+      initialProps: listProps,
+    })
 
-      act(() => {
-        player = { ...player, queueEnd: { trackId: 's2', ended: true } }
-        rerender(listProps)
-      })
+    act(() => {
+      player = { ...player, queueEnd: { trackId: 's2', ended: true } }
+      rerender(listProps)
+    })
 
-      expect(setPage).not.toHaveBeenCalled()
-    },
-  )
+    expect(setPage).toHaveBeenCalledWith(2)
+  })
+
+  it('opens a random page and plays a random track in shuffle mode', () => {
+    player.mode = 'shufflePlay'
+    vi.spyOn(Math, 'random')
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(0.99)
+    const { rerender } = renderHook((props) => useSongListPlayback(props), {
+      initialProps: listProps,
+    })
+
+    act(() => {
+      player = { ...player, queueEnd: { trackId: 's2', ended: true } }
+      rerender(listProps)
+    })
+
+    expect(setPage).toHaveBeenCalledWith(2)
+
+    act(() =>
+      rerender({
+        ...listProps,
+        data: { s3: tracks.s3, s4: tracks.s4 },
+        ids: ['s3', 's4'],
+        page: 2,
+      }),
+    )
+
+    const action = dispatch.mock.calls[0][0]
+    expect(action.type).toBe(PLAYER_PLAY_TRACKS)
+    expect(action.id).toBe('s4')
+  })
+
+  it('leaves singleLoop mode unchanged', () => {
+    player.mode = 'singleLoop'
+    const { rerender } = renderHook((props) => useSongListPlayback(props), {
+      initialProps: listProps,
+    })
+
+    act(() => {
+      player = { ...player, queueEnd: { trackId: 's2', ended: true } }
+      rerender(listProps)
+    })
+
+    expect(setPage).not.toHaveBeenCalled()
+  })
 
   it('ignores a queue end that happened before the list was opened', () => {
     player.queueEnd = { trackId: 's2', ended: true }
