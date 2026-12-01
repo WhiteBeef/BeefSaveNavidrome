@@ -33,9 +33,7 @@ export const useToggleLove = (resource, record = {}) => {
         console.log('Error encountered: ' + e)
       })
       .finally(() => {
-        if (isPlaylistTrack) {
-          refresh()
-        }
+        refresh()
         if (mountedRef.current) {
           setLoading(false)
         }

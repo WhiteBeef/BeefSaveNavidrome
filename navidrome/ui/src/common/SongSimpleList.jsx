@@ -8,8 +8,6 @@ import ListItemText from '@material-ui/core/ListItemText'
 import { makeStyles } from '@material-ui/core/styles'
 import { sanitizeListRestProps } from 'react-admin'
 import { DurationField, SongContextMenu, RatingField } from './index'
-import { playTracks } from '../actions'
-import { useDispatch } from 'react-redux'
 import config from '../config'
 
 const useStyles = makeStyles(
@@ -61,9 +59,9 @@ export const SongSimpleList = ({
   onToggleItem,
   selectedIds,
   total,
+  rowClick,
   ...rest
 }) => {
-  const dispatch = useDispatch()
   const classes = useStyles({ classes: classesOverride })
   return (
     (loading || total > 0) && (
@@ -71,10 +69,7 @@ export const SongSimpleList = ({
         {ids.map(
           (id) =>
             data[id] && (
-              <span
-                key={id}
-                onClick={() => dispatch(playTracks(data, ids, id))}
-              >
+              <span key={id} onClick={() => rowClick(id)}>
                 <ListItem className={classes.listItem} button={true}>
                   <ListItemText
                     primary={
@@ -127,6 +122,7 @@ SongSimpleList.propTypes = {
   ids: PropTypes.array,
   onToggleItem: PropTypes.func,
   selectedIds: PropTypes.arrayOf(PropTypes.any).isRequired,
+  rowClick: PropTypes.func.isRequired,
 }
 
 SongSimpleList.defaultProps = {

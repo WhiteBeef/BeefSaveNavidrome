@@ -5,6 +5,7 @@ export const PLAYER_SYNC_QUEUE = 'PLAYER_SYNC_QUEUE'
 export const PLAYER_CLEAR_QUEUE = 'PLAYER_CLEAR_QUEUE'
 export const PLAYER_PLAY_TRACKS = 'PLAYER_PLAY_TRACKS'
 export const PLAYER_CURRENT = 'PLAYER_CURRENT'
+export const PLAYER_QUEUE_ENDED = 'PLAYER_QUEUE_ENDED'
 export const PLAYER_SET_VOLUME = 'PLAYER_SET_VOLUME'
 export const PLAYER_SET_MODE = 'PLAYER_SET_MODE'
 export const TRANSCODING_SET_PROFILE = 'TRANSCODING_SET_PROFILE'
@@ -92,6 +93,11 @@ export const clearQueue = () => ({
 
 export const currentPlaying = (audioInfo) => ({
   type: PLAYER_CURRENT,
+  data: audioInfo,
+})
+
+export const queueEnded = (audioInfo) => ({
+  type: PLAYER_QUEUE_ENDED,
   data: audioInfo,
 })
 

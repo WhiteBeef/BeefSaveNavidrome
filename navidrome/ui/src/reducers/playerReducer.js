@@ -5,6 +5,7 @@ import {
   PLAYER_ADD_TRACKS,
   PLAYER_CLEAR_QUEUE,
   PLAYER_CURRENT,
+  PLAYER_QUEUE_ENDED,
   PLAYER_PLAY_NEXT,
   PLAYER_PLAY_TRACKS,
   PLAYER_SET_TRACK,
@@ -236,6 +237,8 @@ export const playerReducer = (previousState = initialState, payload) => {
       return reduceSyncQueue(previousState, payload)
     case PLAYER_CURRENT:
       return reduceCurrent(previousState, payload)
+    case PLAYER_QUEUE_ENDED:
+      return { ...previousState, queueEnd: payload.data }
     case PLAYER_SET_MODE:
       return reduceMode(previousState, payload)
     case PLAYER_REFRESH_QUEUE: {

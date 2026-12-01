@@ -2,11 +2,7 @@ import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { SongSimpleList } from './SongSimpleList'
 
-const mockDispatch = vi.fn()
-
-vi.mock('react-redux', () => ({
-  useDispatch: () => mockDispatch,
-}))
+const mockRowClick = vi.fn()
 
 vi.mock('../config', () => ({
   default: { enableStarRating: false },
@@ -21,7 +17,7 @@ vi.mock('./index', () => ({
 describe('SongSimpleList', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('plays the whole list starting from the selected song', () => {
+  it('calls rowClick with the selected song', () => {
     const data = {
       first: { id: 'first', title: 'First', artist: 'Artist' },
       second: { id: 'second', title: 'Second', artist: 'Artist' },
@@ -29,13 +25,16 @@ describe('SongSimpleList', () => {
     }
     const ids = Object.keys(data)
 
-    render(<SongSimpleList data={data} ids={ids} total={3} />)
+    render(
+      <SongSimpleList
+        data={data}
+        ids={ids}
+        total={3}
+        rowClick={mockRowClick}
+      />,
+    )
     fireEvent.click(screen.getByText('Second'))
 
-    expect(mockDispatch).toHaveBeenCalledWith({
-      type: 'PLAYER_PLAY_TRACKS',
-      id: 'second',
-      data,
-    })
+    expect(mockRowClick).toHaveBeenCalledWith('second')
   })
 })

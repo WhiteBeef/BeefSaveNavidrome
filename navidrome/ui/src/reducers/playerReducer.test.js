@@ -8,6 +8,7 @@ import {
   clearQueue,
   playNext,
   playTracks,
+  queueEnded,
   setPlayMode,
   setTrack,
 } from '../actions'
@@ -99,6 +100,16 @@ describe('playerReducer', () => {
       expect(result.clear).toBe(false)
       expect(result.savedPlayIndex).toBe(0)
       expect(result.current.name).toBe('Song 1')
+    })
+  })
+
+  describe('queue end', () => {
+    it('records the ended track for paginated lists', () => {
+      const info = { trackId: 'song-2', uuid: 'bbb', ended: true }
+
+      const result = playerReducer(undefined, queueEnded(info))
+
+      expect(result.queueEnd).toBe(info)
     })
   })
 

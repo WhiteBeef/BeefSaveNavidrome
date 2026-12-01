@@ -21,6 +21,7 @@ import AudioTitle from './AudioTitle'
 import {
   clearQueue,
   currentPlaying,
+  queueEnded,
   refreshQueue,
   setPlayMode,
   setTranscodingProfile,
@@ -369,6 +370,9 @@ const Player = () => {
       setHeartbeatTrackId(null)
       setCurrentTrackId(null)
       dispatch(currentPlaying(info))
+      if (audioLists[audioLists.length - 1]?.uuid === info.uuid) {
+        dispatch(queueEnded(info))
+      }
       dataProvider
         .getOne('keepalive', { id: info.trackId })
         // eslint-disable-next-line no-console

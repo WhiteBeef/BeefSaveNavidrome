@@ -108,17 +108,17 @@ describe('useToggleLove', () => {
       expect(mockRefresh).toHaveBeenCalled()
     })
 
-    it('only refreshes original resource when no mediaFileId present', async () => {
-      const record = { id: 'sg-1', starred: false }
-      const { result } = renderHook(() => useToggleLove('song', record))
+    it('reloads the list when an album is starred', async () => {
+      const record = { id: 'al-1', starred: false }
+      const { result } = renderHook(() => useToggleLove('album', record))
       await act(async () => {
         await result.current[0]()
       })
 
-      // Should only refresh the original resource (song), without reloading the list
+      expect(subsonic.star).toHaveBeenCalledWith('al-1')
       expect(getOne).toHaveBeenCalledTimes(1)
-      expect(getOne).toHaveBeenCalledWith('song', { id: 'sg-1' })
-      expect(mockRefresh).not.toHaveBeenCalled()
+      expect(getOne).toHaveBeenCalledWith('album', { id: 'al-1' })
+      expect(mockRefresh).toHaveBeenCalled()
     })
 
     it('does not include playlist_id filter for non-playlist resources', async () => {

@@ -36,6 +36,7 @@ import { AlbumLinkField } from './AlbumLinkField'
 import { SongBulkActions, QualityInfo, useSelectedFields } from '../common'
 import config from '../config'
 import ExpandInfoDialog from '../dialogs/ExpandInfoDialog'
+import { useSongListPlayback } from './useSongListPlayback'
 
 const useStyles = makeStyles({
   contextHeader: {
@@ -128,6 +129,44 @@ const SongFilter = (props) => {
   )
 }
 
+const SongListContent = ({
+  columns,
+  contextAlwaysVisible,
+  datagridClasses,
+  isXsmall,
+  ...listProps
+}) => {
+  const rowClick = useSongListPlayback(listProps)
+  if (isXsmall) {
+    return <SongSimpleList {...listProps} rowClick={rowClick} />
+  }
+  return (
+    <SongDatagrid
+      {...listProps}
+      rowClick={rowClick}
+      contextAlwaysVisible={contextAlwaysVisible}
+      classes={datagridClasses}
+    >
+      <SongTitleField source="title" showTrackNumbers={false} />
+      {columns}
+      <SongContextMenu
+        source={'starred_at'}
+        sortByOrder={'DESC'}
+        sortable={config.enableFavourites}
+        className={datagridClasses.contextMenu}
+        label={
+          config.enableFavourites && (
+            <FavoriteBorderIcon
+              fontSize={'small'}
+              className={datagridClasses.contextHeader}
+            />
+          )
+        }
+      />
+    </SongDatagrid>
+  )
+}
+
 const SongList = (props) => {
   const classes = useStyles()
   const isXsmall = useMediaQuery((theme) => theme.breakpoints.down('xs'))
@@ -179,7 +218,12 @@ const SongList = (props) => {
       comment: <TextField source="comment" />,
       path: <PathField source="path" />,
       createdAt: (
-        <DateField source="createdAt" sortBy="recently_added" showTime />
+        <DateField
+          source="addedAt"
+          sortBy="recently_added"
+          label="resources.song.fields.createdAt"
+          showTime
+        />
       ),
     }
   }, [isDesktop, classes.ratingField])
@@ -216,32 +260,16 @@ const SongList = (props) => {
           isXsmall ? 50 : 15,
         )}
       >
-        {isXsmall ? (
-          <SongSimpleList />
-        ) : (
-          <SongDatagrid
-            playAllOnClick
-            contextAlwaysVisible={!isDesktop}
-            classes={{ row: classes.row }}
-          >
-            <SongTitleField source="title" showTrackNumbers={false} />
-            {columns}
-            <SongContextMenu
-              source={'starred_at'}
-              sortByOrder={'DESC'}
-              sortable={config.enableFavourites}
-              className={classes.contextMenu}
-              label={
-                config.enableFavourites && (
-                  <FavoriteBorderIcon
-                    fontSize={'small'}
-                    className={classes.contextHeader}
-                  />
-                )
-              }
-            />
-          </SongDatagrid>
-        )}
+        <SongListContent
+          isXsmall={isXsmall}
+          contextAlwaysVisible={!isDesktop}
+          datagridClasses={{
+            row: classes.row,
+            contextMenu: classes.contextMenu,
+            contextHeader: classes.contextHeader,
+          }}
+          columns={columns}
+        />
       </List>
       <ExpandInfoDialog content={<SongInfo />} />
     </>
